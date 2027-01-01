@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.21)
+project(EasyLayer VERSION 0.1.0 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 23)
+add_subdirectory(extern/CommonLibSSE)
+add_commonlibsse_plugin(EasyLayer SOURCES src/main.cpp)
+target_link_libraries(EasyLayer PRIVATE d3d11 d3dcompiler)
+target_precompile_headers(EasyLayer PRIVATE src/pch.h)
+target_compile_definitions(EasyLayer PRIVATE UNICODE _UNICODE NOMINMAX)
