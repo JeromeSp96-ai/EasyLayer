@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.21)
 project(EasyLayer VERSION 0.1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)
 add_subdirectory(extern/CommonLibSSE)
+# Definiert add_commonlibsse_plugin(); die Bibliothek bindet die Datei beim Bau aus dem Quellcode nicht selbst ein.
+include(extern/CommonLibSSE/cmake/CommonLibSSE.cmake)
 add_commonlibsse_plugin(EasyLayer SOURCES src/main.cpp)
 target_link_libraries(EasyLayer PRIVATE d3d11 d3dcompiler)
 target_precompile_headers(EasyLayer PRIVATE src/pch.h)
