@@ -1,0 +1,21 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git clone -b ng https://github.com/alandtse/CommonLibVR extern/CommonLibSSE
+          git -C extern/CommonLibSSE checkout 14a9b76c28b39822cb48c4c1295c4d88947f1519
+          git -C extern/CommonLibSSE submodule update --init --recursive
+      - run: |
+          cp extern/CommonLibSSE/vcpkg*.json .
+          New-Item -ItemType Directory -Force cmake/ports | Out-Null
+          Copy-Item -Recurse -Force extern/CommonLibSSE/cmake/ports/* cmake/ports
+          cmake -B build -A x64 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static-md -DBUILD_TESTS=OFF -DENABLE_SKYRIM_VR=OFF
+          cmake --build build --config Release --target EasyLayer
+          mkdir dist/SKSE/Plugins
+          cp build/Release/EasyLayer.dll dist/SKSE/Plugins/
+      - uses: actions/upload-artifact@v4
+        with: { name: EasyLayer, path: dist }
